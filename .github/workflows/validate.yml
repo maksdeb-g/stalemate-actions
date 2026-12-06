@@ -1,0 +1,41 @@
+name: Action validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Action metadata and implementation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate action.yml YAML syntax
+        run: ruby -e "require 'yaml'; YAML.parse_file('action.yml'); puts 'action.yml syntax is valid'"
+
+      - name: Validate Action metadata and required files
+        run: python scripts/validate-action.py
+
+      - name: Lint GitHub Actions workflow files
+        uses: rhysd/actionlint@v1
+        with:
+          args: -color
+
+      - name: Run Python wrapper and snapshot tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run mocked pull request comment tests
+        run: node --test tests/pr-comment.test.js
