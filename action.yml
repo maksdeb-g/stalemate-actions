@@ -65,3 +65,12 @@ runs:
       id: resolve
       shell: bash
       run: bash "${{ github.action_path }}/scripts/resolve-pr-revisions.sh"
+
+    - name: Prepare isolated source snapshots
+      id: snapshots
+      shell: bash
+      env:
+        BASE_SHA: ${{ steps.resolve.outputs.base-sha }}
+        HEAD_SHA: ${{ steps.resolve.outputs.head-sha }}
+        DOCS_PATH: ${{ inputs.docs-path }}
+      run: bash "${{ github.action_path }}/scripts/prepare-snapshots.sh"
