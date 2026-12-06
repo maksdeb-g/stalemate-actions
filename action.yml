@@ -124,28 +124,27 @@ runs:
           const candidates = decisions.filter(item =>
             item.classification === 'stale' || item.classification === 'review'
           );
-          const escapeCell = value => String(value ?? '')
-            .replace(/\\|/g, '\\\\|')
-            .replace(/\\r?\\n/g, ' ');
+          const clean = value => String(value ?? '')
+            .split('|').join('/')
+            .split(String.fromCharCode(10)).join(' ');
 
           const lines = [
             marker,
             '## StaleMate documentation analysis',
             '',
-            '| Result | Sections | Stale | Review |',
-            '|---|---:|---:|---:|',
-            `| ${candidates.length ? 'Findings' : 'Completed'} | ${summary.section_count} | ${summary.stale_count} | ${summary.review_count} |`,
+            `**Result:** ${candidates.length ? 'Findings' : 'Completed'}  `,
+            `**Sections:** ${summary.section_count} · **Stale:** ${summary.stale_count} · **Review:** ${summary.review_count}`,
             '',
             'StaleMate findings are advisory evidence for human review; they do not establish that documentation is incorrect.',
           ];
 
           if (candidates.length) {
-            lines.push('', '| Classification | Documentation section | Explanation |', '|---|---|---|');
+            lines.push('', '### Findings');
             for (const item of candidates.slice(0, 20)) {
-              lines.push(`| ${item.classification} | ${escapeCell(item.section_id)} | ${escapeCell(item.explanation)} |`);
+              lines.push(`- **${item.classification} — ${clean(item.section_id)}:** ${clean(item.explanation)}`);
             }
             if (candidates.length > 20) {
-              lines.push('', `_Showing 20 of ${candidates.length} findings. See the workflow artifact/output for the complete evidence report._`);
+              lines.push('', `_Showing 20 of ${candidates.length} findings. See the workflow outputs for the complete evidence report._`);
             }
           } else {
             lines.push('', 'No stale sections or review candidates were identified.');
