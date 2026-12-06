@@ -6,9 +6,11 @@ The Action delegates all analysis to the published `stalemate-docs` Python packa
 
 ## Action interface
 
-The proposed inputs, outputs, defaults, validation rules, and failure policy are documented in [docs/action-interface.md](docs/action-interface.md).
+The public inputs, outputs, defaults, validation rules, and failure policy are documented in [docs/action-interface.md](docs/action-interface.md).
 
-> **Status:** The public interface is being defined. The Action runtime and `action.yml` will be implemented in subsequent issues; the example in the interface document is not yet runnable.
+## Implementation status
+
+The repository now contains the composite Action metadata (`action.yml`) and an input-validation entrypoint. The current step validates configuration and the documentation directory; pull-request revision handling, snapshot preparation, core installation/execution, result mapping, and comments are implemented in subsequent issues. The Action is not yet ready for consumer workflows.
 
 ## Core project
 

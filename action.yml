@@ -1,0 +1,56 @@
+name: "StaleMate Documentation Check"
+description: "Detect potentially stale documentation in pull requests using the StaleMate core package."
+author: "maksdeb-g"
+
+inputs:
+  core-version:
+    description: "Exact version of the stalemate-docs Python package to install."
+    required: false
+    default: "0.1.1"
+  docs-path:
+    description: "Repository-relative directory containing Markdown documentation."
+    required: false
+    default: "docs"
+  threshold:
+    description: "TF-IDF review threshold (0.0 through 1.0)."
+    required: false
+    default: "0.15"
+  fail-on:
+    description: "Finding severity that should fail the workflow: never, stale, or review."
+    required: false
+    default: "never"
+  comment:
+    description: "Whether to publish or update a pull request summary comment."
+    required: false
+    default: "false"
+
+outputs:
+  result:
+    description: "Overall analysis result: completed or findings."
+    value: ${{ steps.validate.outputs.result }}
+  stale-count:
+    description: "Number of sections classified as stale."
+    value: ${{ steps.validate.outputs.stale-count }}
+  review-count:
+    description: "Number of sections classified as review."
+    value: ${{ steps.validate.outputs.review-count }}
+  report-path:
+    description: "Runner-local path to evidence_report.json."
+    value: ${{ steps.validate.outputs.report-path }}
+  report-json:
+    description: "Serialized JSON evidence report."
+    value: ${{ steps.validate.outputs.report-json }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Validate StaleMate inputs
+      id: validate
+      shell: bash
+      env:
+        INPUT_CORE_VERSION: ${{ inputs.core-version }}
+        INPUT_DOCS_PATH: ${{ inputs.docs-path }}
+        INPUT_THRESHOLD: ${{ inputs.threshold }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+      run: bash "${{ github.action_path }}/scripts/validate-inputs.sh"
