@@ -12,9 +12,9 @@ The public inputs, outputs, defaults, validation rules, and failure policy are d
 
 The composite Action validates its configuration, resolves the exact base and head commits for `pull_request` events, and prepares isolated source snapshots from those commits. It fetches the base commit by SHA and obtains the proposed revision through GitHub's read-only `refs/pull/<number>/head` ref, supporting fork-based pull requests without requiring access to the contributor's fork.
 
-Snapshots are extracted with `git archive` into a private temporary directory under `RUNNER_TEMP`. The consumer's checked-out working tree is not changed, and the configured documentation directory is resolved inside the head snapshot. Snapshot paths are available to subsequent composite steps.
+Snapshots are extracted with `git archive` into a private temporary directory under `RUNNER_TEMP`. The consumer's checked-out working tree is not changed, and the configured documentation directory is resolved inside the head snapshot.
 
-The snapshot directory is intentionally retained for the later core invocation. The final `always()` cleanup step will be added alongside core execution so the snapshots remain available through analysis and are removed on both success and failure. Core installation/execution, result mapping, and comments remain in subsequent issues. The Action is not yet ready for consumer workflows.
+The Action installs the exact selected `stalemate-docs` release, verifies the installed package version, and invokes the core CLI. It validates the generated schema-version-1 evidence report, maps its classifications to `result`, `stale-count`, `review-count`, and `finding-count` outputs, and exposes the complete report as `report-json` plus its runner-local `report-path`. A concise Markdown summary is also written to the workflow summary. Findings remain advisory outputs; `fail-on` enforcement, optional PR comments, and snapshot cleanup are still pending. The Action is not yet ready for a stable consumer release.
 
 ## Core project
 
