@@ -39,7 +39,11 @@ if ! python -m pip install --disable-pip-version-check "${CORE_REPOSITORY}"; the
   fail "Could not install stalemate-docs ${CORE_VERSION} from https://github.com/maksdeb-g/StaleMate. Confirm that tag ${CORE_REF} exists and is installable."
 fi
 
-INSTALLED_VERSION="$(python -m pip show stalemate-docs | awk -F': ' '$1 == "Version" { print $2; exit }')"
+# Capture the complete output before parsing it. Piping pip show to an early-exiting
+# awk process can close stdout prematurely and make pip exit with a broken pipe.
+PIP_SHOW_OUTPUT="$(python -m pip show stalemate-docs)" ||
+  fail "Could not inspect the installed stalemate-docs package."
+INSTALLED_VERSION="$(awk -F': ' '$1 == "Version" { print $2; exit }' <<< "${PIP_SHOW_OUTPUT}")"
 [[ "${INSTALLED_VERSION}" == "${CORE_VERSION}" ]] ||
   fail "Installed stalemate-docs version '${INSTALLED_VERSION:-unknown}' does not match requested version '${CORE_VERSION}'."
 
