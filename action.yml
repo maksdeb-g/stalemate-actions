@@ -27,19 +27,22 @@ inputs:
 outputs:
   result:
     description: "Overall analysis result: completed or findings."
-    value: ${{ steps.validate.outputs.result }}
+    value: ${{ steps.results.outputs.result }}
   stale-count:
     description: "Number of sections classified as stale."
-    value: ${{ steps.validate.outputs.stale-count }}
+    value: ${{ steps.results.outputs.stale-count }}
   review-count:
     description: "Number of sections classified as review."
-    value: ${{ steps.validate.outputs.review-count }}
+    value: ${{ steps.results.outputs.review-count }}
+  finding-count:
+    description: "Combined number of stale and review sections."
+    value: ${{ steps.results.outputs.finding-count }}
   report-path:
     description: "Runner-local path to evidence_report.json."
     value: ${{ steps.core.outputs.report-path }}
   report-json:
-    description: "Serialized JSON evidence report."
-    value: ${{ steps.validate.outputs.report-json }}
+    description: "Complete JSON evidence report serialized as a string."
+    value: ${{ steps.results.outputs.report-json }}
   base-sha:
     description: "Exact base commit SHA from the pull_request event."
     value: ${{ steps.resolve.outputs.base-sha }}
@@ -91,3 +94,10 @@ runs:
         DOCS_ABSOLUTE: ${{ steps.snapshots.outputs.docs-path }}
         SNAPSHOT_ROOT: ${{ steps.snapshots.outputs.snapshot-root }}
       run: bash "${{ github.action_path }}/scripts/run-core.sh"
+
+    - name: Map StaleMate evidence to Action outputs
+      id: results
+      shell: bash
+      env:
+        REPORT_JSON_PATH: ${{ steps.core.outputs.report-path }}
+      run: python "${{ github.action_path }}/scripts/map-results.py"
