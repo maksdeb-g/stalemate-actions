@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "summary": {
+    "section_count": 1,
+    "stale_count": 0,
+    "review_count": 0,
+    "not_stale_count": 1,
+    "candidate_count": 0
+  },
+  "decisions": [
+    {
+      "section_id": "api.md::calculate_total",
+      "classification": "not_stale",
+      "explanation": "No relevant source changes."
+    }
+  ]
+}
