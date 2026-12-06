@@ -100,10 +100,11 @@ runs:
       shell: bash
       env:
         REPORT_JSON_PATH: ${{ steps.core.outputs.report-path }}
+        FAIL_ON: ${{ inputs.fail-on }}
       run: python "${{ github.action_path }}/scripts/map-results.py"
 
     - name: Publish or update pull request summary
-      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' && steps.results.outcome == 'success' }}
       uses: actions/github-script@v7
       env:
         REPORT_JSON_PATH: ${{ steps.core.outputs.report-path }}
@@ -119,3 +120,17 @@ runs:
           const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
           const { publishPullRequestSummary } = require(`${{ github.action_path }}/scripts/publish-pr-comment.js`);
           await publishPullRequestSummary({ github, core, context, report });
+
+    - name: Clean up temporary source snapshots
+      if: always()
+      shell: bash
+      env:
+        SNAPSHOT_ROOT: ${{ steps.snapshots.outputs.snapshot-root }}
+      run: bash "${{ github.action_path }}/scripts/cleanup-snapshots.sh"
+
+    - name: Enforce fail-on policy
+      if: ${{ always() && steps.results.outcome == 'success' && steps.results.outputs.policy-failed == 'true' }}
+      shell: bash
+      run: |
+        echo "::error::StaleMate findings matched the configured fail-on policy '${{ inputs.fail-on }}'."
+        exit 1
