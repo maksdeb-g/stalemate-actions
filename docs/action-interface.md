@@ -67,7 +67,7 @@ The report JSON preserves the core's schema, summary, decisions, related source 
     echo "Findings: ${{ steps.stalemate.outputs.finding-count }}"
 ```
 
-The full JSON can be consumed with `fromJSON(steps.stalemate.outputs.report-json)` in workflow expressions. For large reports, prefer reading the file at `report-path` within the same job rather than passing the entire JSON string between steps.
+When `comment: true`, the Action publishes or updates one StaleMate-managed pull request comment. The step runs only for `pull_request` events; it needs `pull-requests: write` (or `issues: write`) on the workflow token. If GitHub denies comment access, the Action emits a warning and keeps the analysis outputs/job summary available. Leave `comment: false` for report-only use without write permissions. The comment is updated on reruns using a stable hidden marker, rather than creating duplicates.\n\nThe full JSON can be consumed with `fromJSON(steps.stalemate.outputs.report-json)` in workflow expressions. For large reports, prefer reading the file at `report-path` within the same job rather than passing the entire JSON string between steps.
 
 ## Result and failure semantics
 
