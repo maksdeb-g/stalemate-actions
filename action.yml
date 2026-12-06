@@ -40,6 +40,12 @@ outputs:
   report-json:
     description: "Serialized JSON evidence report."
     value: ${{ steps.validate.outputs.report-json }}
+  base-sha:
+    description: "Exact base commit SHA from the pull_request event."
+    value: ${{ steps.resolve.outputs.base-sha }}
+  head-sha:
+    description: "Exact head commit SHA from the pull_request event."
+    value: ${{ steps.resolve.outputs.head-sha }}
 
 runs:
   using: "composite"
@@ -54,3 +60,8 @@ runs:
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_COMMENT: ${{ inputs.comment }}
       run: bash "${{ github.action_path }}/scripts/validate-inputs.sh"
+
+    - name: Resolve pull request revisions
+      id: resolve
+      shell: bash
+      run: bash "${{ github.action_path }}/scripts/resolve-pr-revisions.sh"

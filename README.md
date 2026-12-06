@@ -10,7 +10,7 @@ The public inputs, outputs, defaults, validation rules, and failure policy are d
 
 ## Implementation status
 
-The repository now contains the composite Action metadata (`action.yml`) and an input-validation entrypoint. The current step validates configuration and the documentation directory; pull-request revision handling, snapshot preparation, core installation/execution, result mapping, and comments are implemented in subsequent issues. The Action is not yet ready for consumer workflows.
+The composite Action now validates its configuration and resolves the exact base and head commits for `pull_request` events. It fetches the base commit by SHA and obtains the proposed revision through GitHub's read-only `refs/pull/<number>/head` ref, which supports fork-based pull requests without requiring access to the contributor's fork. Snapshot preparation, core installation/execution, result mapping, and comments remain in subsequent issues. The Action is not yet ready for consumer workflows.
 
 ## Core project
 
