@@ -36,7 +36,7 @@ For optional PR comments, set `comment: true` and grant `pull-requests: write`. 
 | `core-version` | No | `0.1.1` | Exact version of the `stalemate-docs` package to install. Floating `latest` is not supported. |
 | `docs-path` | No | `docs` | Repository-relative directory containing Markdown documentation. |
 | `threshold` | No | `0.15` | TF-IDF review threshold passed to the core; must be between `0.0` and `1.0`. |
-| `fail-on` | No | `never` | Intended finding policy: `never`, `stale`, or `review`. Enforcement is not implemented yet; findings remain advisory. |
+| `fail-on` | No | `never` | `never` reports only; `stale` fails when at least one stale finding exists; `review` fails when at least one stale or review finding exists. |
 | `comment` | No | `false` | Whether to publish or update a pull-request summary comment. Requires pull-request write permission and is only attempted for `pull_request` events. |
 
 ## Outputs
@@ -87,7 +87,7 @@ An empty findings result is represented by `result=completed` with zero stale an
 
 Execution errors (invalid inputs, unavailable revisions, core installation/execution failures, or malformed reports) fail the Action and do not produce a successful analysis result.
 
-The `fail-on` input is accepted and validated, but **enforcement is not implemented yet**. Until a future implementation is released, findings do not change the job result.
+The `fail-on` policy is applied after the evidence report, Action outputs, and workflow summary have been written. `never` does not fail for findings; `stale` fails if the stale count is greater than zero; `review` fails if either the stale or review count is greater than zero. Invalid policy values are rejected during input validation.
 
 ## Core compatibility
 
@@ -109,6 +109,6 @@ A successful run writes `evidence_report.json` and `evidence_report.txt`. The cu
 - Only pull-request event workflows are supported as analysis triggers.
 - The documentation directory is expected to contain Markdown files.
 - Source snapshots are exported from tracked files using `git archive`; untracked files and submodule contents are not included.
-- Findings are advisory because `fail-on` enforcement is pending.
-- Snapshot cleanup is pending; temporary snapshots remain in the runner's temporary workspace until the hosted runner is discarded.
+- Findings remain evidence-based classifications rather than certainty that documentation is incorrect. The configured `fail-on` policy determines whether findings fail the workflow.
+- Temporary before/after snapshots are removed after analysis, including when core execution or report mapping fails. The evidence report is stored in a separate runner-temporary directory and remains available to later steps in the same job.
 - The complete JSON report can be large. Prefer `report-path` for same-job processing when appropriate.

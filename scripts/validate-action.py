@@ -20,6 +20,7 @@ REQUIRED_FILES = {
     "scripts/prepare-snapshots.sh",
     "scripts/run-core.sh",
     "scripts/map-results.py",
+    "scripts/cleanup-snapshots.sh",
     "scripts/publish-pr-comment.js",
 }
 

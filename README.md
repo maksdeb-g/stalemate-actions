@@ -60,7 +60,7 @@ Leave `comment: false` (the default) when you only need workflow outputs and the
 | `core-version` | `0.1.1` | Exact published `stalemate-docs` package version to install. |
 | `docs-path` | `docs` | Repository-relative directory containing Markdown documentation. |
 | `threshold` | `0.15` | TF-IDF review threshold, from `0.0` to `1.0`. |
-| `fail-on` | `never` | Intended finding policy: `never`, `stale`, or `review`. See current limitation below. |
+| `fail-on` | `never` | `never` reports only; `stale` fails on stale findings; `review` fails on stale or review findings. |
 | `comment` | `false` | Publish/update a PR summary comment when enabled. |
 
 See [the full Action interface](docs/action-interface.md) for all outputs, validation, and failure behavior.
@@ -116,8 +116,8 @@ The core owns source-change extraction, identifier search, TF-IDF retrieval, hyb
 - Documentation input is a repository-relative directory of Markdown files.
 - Snapshots are based on tracked files exported by `git archive`; untracked files and submodule contents are not included.
 - Findings are advisory. `stale`, `review`, and `not_stale` are evidence-based classifications, not guarantees that documentation is incorrect or correct.
-- **`fail-on` enforcement is not implemented yet.** The input is accepted and validated, but findings do not currently fail the job. Treat the result/count outputs as advisory.
-- Snapshot cleanup is not yet implemented; temporary snapshots remain in the runner's temporary workspace until the hosted runner is discarded.
+- `fail-on` controls whether findings fail the job: `never` never fails for findings, `stale` fails when at least one stale finding exists, and `review` fails when at least one stale or review finding exists. The evidence report, mapped outputs, and job summary are generated before the policy failure is applied.
+- Temporary source snapshots are removed after analysis, including failure paths. The evidence report is stored separately in the runner temporary directory and remains available to later steps in the same job.
 - The JSON report follows schema version `1`. Large reports may exceed practical limits when passed through step outputs; prefer `report-path`.
 - If core installation fails, verify that the selected exact core version is published and accessible.
 - If no documentation is found, verify `docs-path` against the pull-request head revision and ensure it contains Markdown files.
