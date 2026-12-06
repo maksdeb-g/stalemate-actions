@@ -23,8 +23,9 @@ for path in "${BEFORE_PATH}" "${AFTER_PATH}" "${DOCS_ABSOLUTE}"; do
   [[ -d "${path}" ]] || fail "Required snapshot directory does not exist: ${path}"
 done
 
-REPORT_DIR="${SNAPSHOT_ROOT}/reports"
-mkdir -p "${REPORT_DIR}"
+: "${RUNNER_TEMP:?Runner temporary directory is required.}"
+REPORT_DIR="$(mktemp -d "${RUNNER_TEMP%/}/stalemate-reports.XXXXXX")"
+chmod 700 "${REPORT_DIR}"
 STDOUT_LOG="${REPORT_DIR}/core.stdout.log"
 STDERR_LOG="${REPORT_DIR}/core.stderr.log"
 REPORT_JSON="${REPORT_DIR}/evidence_report.json"
