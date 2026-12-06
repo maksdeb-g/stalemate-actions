@@ -150,7 +150,7 @@ runs:
             lines.push('', 'No stale sections or review candidates were identified.');
           }
 
-          const body = lines.join('\\n');
+          const body = lines.join('\n');
           const { owner, repo } = context.repo;
           const issue_number = context.issue.number;
           try {
