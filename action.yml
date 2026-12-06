@@ -36,7 +36,7 @@ outputs:
     value: ${{ steps.validate.outputs.review-count }}
   report-path:
     description: "Runner-local path to evidence_report.json."
-    value: ${{ steps.validate.outputs.report-path }}
+    value: ${{ steps.core.outputs.report-path }}
   report-json:
     description: "Serialized JSON evidence report."
     value: ${{ steps.validate.outputs.report-json }}
@@ -61,6 +61,11 @@ runs:
         INPUT_COMMENT: ${{ inputs.comment }}
       run: bash "${{ github.action_path }}/scripts/validate-inputs.sh"
 
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
     - name: Resolve pull request revisions
       id: resolve
       shell: bash
@@ -74,3 +79,15 @@ runs:
         HEAD_SHA: ${{ steps.resolve.outputs.head-sha }}
         DOCS_PATH: ${{ inputs.docs-path }}
       run: bash "${{ github.action_path }}/scripts/prepare-snapshots.sh"
+
+    - name: Install and run StaleMate core
+      id: core
+      shell: bash
+      env:
+        CORE_VERSION: ${{ inputs.core-version }}
+        THRESHOLD: ${{ inputs.threshold }}
+        BEFORE_PATH: ${{ steps.snapshots.outputs.before-path }}
+        AFTER_PATH: ${{ steps.snapshots.outputs.after-path }}
+        DOCS_ABSOLUTE: ${{ steps.snapshots.outputs.docs-path }}
+        SNAPSHOT_ROOT: ${{ steps.snapshots.outputs.snapshot-root }}
+      run: bash "${{ github.action_path }}/scripts/run-core.sh"
