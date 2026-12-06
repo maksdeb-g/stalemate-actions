@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "summary": {
+    "section_count": 2,
+    "stale_count": 1,
+    "review_count": 1,
+    "not_stale_count": 0,
+    "candidate_count": 2
+  },
+  "decisions": [
+    {
+      "section_id": "api.md::calculate_total",
+      "classification": "stale",
+      "explanation": "Referenced identifier was removed."
+    },
+    {
+      "section_id": "api.md::tax",
+      "classification": "review",
+      "explanation": "Related source changed."
+    }
+  ]
+}
